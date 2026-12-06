@@ -1,0 +1,75 @@
+esphome:
+  name: esphome-web-4fee6d
+  friendly_name: Button Pusher
+  on_boot:
+    priority: -100
+    then:
+      - servo.write:
+          id: pusher
+          level: -50%
+
+esp8266:
+  board: esp01_1m
+
+logger:
+api:
+  reboot_timeout: 0s
+wifi:
+  reboot_timeout: 0s
+improv_serial:
+ota:
+  - platform: esphome
+
+output:
+  - platform: esp8266_pwm
+    id: servo_signal
+    pin: GPIO4
+    frequency: 50 Hz
+
+servo:
+  - id: pusher
+    output: servo_signal
+    auto_detach_time: 1500ms
+
+number:
+  - platform: template
+    name: "Turn angle"
+    id: turn_angle
+    unit_of_measurement: "deg"
+    mode: slider
+    min_value: 5
+    max_value: 90
+    step: 5
+    optimistic: true
+    initial_value: 90
+
+script:
+  - id: push_once
+    mode: single
+    then:
+      - servo.write:
+          id: pusher
+          level: !lambda return -0.5f + id(turn_angle).state / 90.0f;
+      - delay: 1s
+      - servo.write:
+          id: pusher
+          level: -50%
+      - delay: 500ms
+
+button:
+  - platform: template
+    name: "Push button"
+    on_press:
+      - script.execute: push_once
+
+binary_sensor:
+  - platform: gpio
+    id: physical_button
+    pin:
+      number: GPIO0
+      mode: INPUT_PULLUP
+      inverted: true
+    filters:
+      - delayed_on_off: 25ms
+    on_press:
+      - script.execute: push_once
