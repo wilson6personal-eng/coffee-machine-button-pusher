@@ -31,6 +31,28 @@ servo:
     output: servo_signal
     auto_detach_time: 1500ms
 
+sensor:
+  - platform: adc
+    pin: A0
+    id: light_volts
+    name: "Light level"
+    update_interval: 10s
+    accuracy_decimals: 2
+    filters:
+      - multiply: 3.3
+  - platform: copy
+    source_id: light_volts
+    name: "Light percent"
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    filters:
+      - calibrate_linear:
+          - 0.2 -> 0.0
+          - 3.0 -> 100.0
+      - clamp:
+          min_value: 0
+          max_value: 100
+
 number:
   - platform: template
     name: "Turn angle"
