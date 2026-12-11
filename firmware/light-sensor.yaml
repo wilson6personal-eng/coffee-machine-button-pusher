@@ -9,6 +9,8 @@ logger:
 api:
   reboot_timeout: 0s
 wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
   reboot_timeout: 0s
 improv_serial:
 ota:

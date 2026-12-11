@@ -1,3 +1,4 @@
 # ESPHome build output
-.esphome/
 *.bin
+.esphome/
+secrets.yaml
