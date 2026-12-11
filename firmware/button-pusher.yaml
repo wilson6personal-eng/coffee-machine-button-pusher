@@ -42,6 +42,9 @@ sensor:
     accuracy_decimals: 3
     filters:
       - multiply: 3.3
+      - median:
+          window_size: 5
+          send_every: 1
   - platform: copy
     source_id: light_volts
     name: "Light percent"
@@ -49,8 +52,8 @@ sensor:
     accuracy_decimals: 0
     filters:
       - calibrate_linear:
-          - 0.02 -> 0.0
-          - 0.70 -> 100.0
+          - 0.12 -> 0.0
+          - 1.05 -> 100.0
       - clamp:
           min_value: 0
           max_value: 100
