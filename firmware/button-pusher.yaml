@@ -65,11 +65,11 @@ sensor:
               if (a != above) { crossings++; above = a; }
             }
             float amp = mx - mn;
-            bool blink = (crossings >= 4 && amp > 0.05f);
+            bool solid = (amp < 0.05f);
             static uint32_t last_pub = 0;
             if (millis() - last_pub > 1000) {
               last_pub = millis();
-              id(blink_detected).publish_state(blink);
+              id(solid_detected).publish_state(solid);
             }
           }
           return x;
@@ -120,9 +120,9 @@ button:
 
 binary_sensor:
   - platform: template
-    id: blink_detected
-    name: "Blink detection"
-    icon: "mdi:led-on"
+    id: solid_detected
+    name: "Solid light"
+    icon: "mdi:brightness-5"
   - platform: gpio
     id: physical_button
     pin:
