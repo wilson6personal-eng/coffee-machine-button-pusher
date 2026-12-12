@@ -73,7 +73,7 @@ sensor:
             }
           }
           return x;
-      - throttle: 2s
+      - throttle: 1s
   - platform: copy
     source_id: light_volts
     name: "Light percent"
