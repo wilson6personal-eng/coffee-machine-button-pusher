@@ -1,0 +1,1 @@
+{"alias":"Coffee machine toggle","icon":"mdi:coffee-maker","mode":"single","sequence":[{"target":{"entity_id":"button.button_pusher_push_button"},"action":"button.press"}]}

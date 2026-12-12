@@ -1,0 +1,96 @@
+{
+  "title": "IoT",
+  "views": [
+    {
+      "title": "Coffee machine Button Pusher",
+      "path": "pusher",
+      "icon": "mdi:gesture-tap-button",
+      "cards": [
+        {
+          "type": "tile",
+          "entity": "input_boolean.coffee_machine_on",
+          "name": "Power state",
+          "icon": "mdi:coffee-maker",
+          "color": "teal",
+          "features": []
+        },
+        {
+          "type": "tile",
+          "entity": "binary_sensor.coffee_machine_button_pusher_flashing",
+          "name": "Flashing",
+          "icon": "mdi:flash",
+          "color": "amber",
+          "features": []
+        },
+        {
+          "type": "button",
+          "entity": "script.coffee_toggle",
+          "name": "Toggle coffee machine",
+          "icon": "mdi:gesture-tap-button",
+          "icon_height": "60px",
+          "tap_action": {
+            "action": "perform-action",
+            "perform_action": "script.turn_on",
+            "target": {
+              "entity_id": "script.coffee_toggle"
+            }
+          }
+        },
+        {
+          "type": "gauge",
+          "entity": "sensor.coffee_machine_button_pusher_light_percent",
+          "name": "Brightness",
+          "min": 0,
+          "max": 100,
+          "needle": true,
+          "severity": {
+            "green": 60,
+            "yellow": 30,
+            "red": 0
+          }
+        },
+        {
+          "type": "entities",
+          "title": "Coffee rule",
+          "entities": [
+            {
+              "entity": "input_number.coffee_machine_threshold",
+              "name": "On when brightness above"
+            },
+            {
+              "entity": "input_number.coffee_solid_seconds",
+              "name": "Solid for this long"
+            },
+            {
+              "entity": "sensor.coffee_machine_button_pusher_flash_count",
+              "name": "Flash count"
+            }
+          ]
+        },
+        {
+          "type": "entities",
+          "title": "Button",
+          "entities": [
+            {
+              "entity": "button.button_pusher_push_button",
+              "name": "Manual press"
+            },
+            {
+              "entity": "number.button_pusher_turn_angle",
+              "name": "Turn angle"
+            }
+          ]
+        },
+        {
+          "type": "history-graph",
+          "title": "Brightness history",
+          "hours_to_show": 6,
+          "entities": [
+            "sensor.coffee_machine_button_pusher_light_percent"
+          ]
+        }
+      ],
+      "type": "masonry"
+    }
+  ]
+}
