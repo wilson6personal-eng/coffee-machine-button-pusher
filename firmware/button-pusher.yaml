@@ -48,6 +48,9 @@ sensor:
     accuracy_decimals: 3
     filters:
       - multiply: 3.3
+      - median:
+          window_size: 7
+          send_every: 1
       - lambda: |-
           static int8_t last_zone = 2;
           static uint32_t last_flip_ms = 0;
@@ -76,9 +79,9 @@ sensor:
           }
           if (now - last_flip_ms > 3000) flips = 0;
           bool flashing = flips >= 3;
-          if (now - last_pub > 500) {
+          if (now - last_pub > 1000) {
             last_pub = now;
-            if (id(flash_detected).state != flashing) id(flash_detected).publish_state(flashing);
+            id(flash_detected).publish_state(flashing);
           }
           return x;
       - throttle: 1s
