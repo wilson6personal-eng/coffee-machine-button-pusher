@@ -34,14 +34,54 @@ servo:
     auto_detach_time: 1500ms
 
 sensor:
+  - platform: template
+    id: flash_count
+    name: "Flash count"
+    icon: "mdi:counter"
+    accuracy_decimals: 0
+    update_interval: never
   - platform: adc
     pin: A0
     id: light_volts
     name: "Light level"
-    update_interval: 1s
+    update_interval: 100ms
     accuracy_decimals: 3
     filters:
       - multiply: 3.3
+      - lambda: |-
+          static int8_t last_zone = 2;
+          static uint32_t last_flip_ms = 0;
+          static uint8_t flips = 0;
+          static uint32_t count = 0;
+          static uint32_t last_pub = 0;
+          float pct = (x - 0.05f) / (1.20f - 0.05f) * 100.0f;
+          if (pct < 0.0f) pct = 0.0f;
+          if (pct > 100.0f) pct = 100.0f;
+          int8_t zone = 2;
+          if (pct <= 10.0f) zone = 0;
+          else if (pct >= 90.0f) zone = 1;
+          uint32_t now = millis();
+          if (zone != 2 && zone != last_zone) {
+            if (last_zone != 2) {
+              count++;
+              id(flash_count).publish_state((float) count);
+              if (now - last_flip_ms < 3000) {
+                if (flips < 250) flips++;
+              } else {
+                flips = 1;
+              }
+              last_flip_ms = now;
+            }
+            last_zone = zone;
+          }
+          if (now - last_flip_ms > 3000) flips = 0;
+          bool flashing = flips >= 3;
+          if (now - last_pub > 500) {
+            last_pub = now;
+            if (id(flash_detected).state != flashing) id(flash_detected).publish_state(flashing);
+          }
+          return x;
+      - throttle: 1s
   - platform: copy
     source_id: light_volts
     name: "Light percent"
@@ -87,6 +127,10 @@ button:
       - script.execute: push_once
 
 binary_sensor:
+  - platform: template
+    id: flash_detected
+    name: "Flashing"
+    icon: "mdi:flash"
   - platform: gpio
     id: physical_button
     pin:
