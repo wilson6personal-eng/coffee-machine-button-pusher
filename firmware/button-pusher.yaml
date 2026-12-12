@@ -38,42 +38,10 @@ sensor:
     pin: A0
     id: light_volts
     name: "Light level"
-    update_interval: 20ms
+    update_interval: 1s
     accuracy_decimals: 3
     filters:
       - multiply: 3.3
-      - lambda: |-
-          static float win[50];
-          static uint8_t idx = 0;
-          static uint8_t filled = 0;
-          win[idx] = x;
-          idx = (idx + 1) % 50;
-          if (filled < 50) filled++;
-          if (filled == 50) {
-            float mn = 1e9f, mx = -1e9f, sum = 0.0f;
-            for (uint8_t k = 0; k < 50; k++) {
-              float v = win[k];
-              if (v < mn) mn = v;
-              if (v > mx) mx = v;
-              sum += v;
-            }
-            float mean = sum / 50.0f;
-            uint8_t crossings = 0;
-            bool above = win[0] > mean;
-            for (uint8_t k = 1; k < 50; k++) {
-              bool a = win[k] > mean;
-              if (a != above) { crossings++; above = a; }
-            }
-            float amp = mx - mn;
-            bool solid = (amp < 0.05f);
-            static uint32_t last_pub = 0;
-            if (millis() - last_pub > 1000) {
-              last_pub = millis();
-              id(solid_detected).publish_state(solid);
-            }
-          }
-          return x;
-      - throttle: 1s
   - platform: copy
     source_id: light_volts
     name: "Light percent"
@@ -119,10 +87,6 @@ button:
       - script.execute: push_once
 
 binary_sensor:
-  - platform: template
-    id: solid_detected
-    name: "Solid light"
-    icon: "mdi:brightness-5"
   - platform: gpio
     id: physical_button
     pin:
